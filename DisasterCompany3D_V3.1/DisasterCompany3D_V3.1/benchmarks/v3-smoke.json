@@ -1,0 +1,161 @@
+{
+  "generatedAt": "2026-12-22T08:31:38.152Z",
+  "label": "v3",
+  "serverUrl": "http://127.0.0.1:3002",
+  "version": "3.0.0",
+  "note": "Server-/Netzwerk-Benchmark mit simulierten Socket.IO-Clients. Client-FPS und Draw Calls werden nicht in Node gemessen; siehe PERFORMANCE_REPORT.md.",
+  "env": {
+    "node": "v24.22.1",
+    "platform": "linux",
+    "arch": "x64",
+    "cpus": 2,
+    "totalMemMb": 3911,
+    "serverPerf": {
+      "rooms": 1,
+      "playingRooms": 1,
+      "players": 1,
+      "activeProps": 94,
+      "avgTickMs": 2.64,
+      "peakTickMs": 101.95,
+      "avgSnapshotMs": 0.69,
+      "overloadedRooms": 0,
+      "heapUsedMb": 28,
+      "rssMb": 208,
+      "eventLoopMs": 1.15,
+      "uptimeSec": 5,
+      "maxPlayersPerRoomTested": 32
+    }
+  },
+  "budgets": {
+    "drawCalls": {
+      "ultraPerformance": 120,
+      "low": 220,
+      "medium": 350,
+      "high": 520,
+      "ultra": 650
+    },
+    "activePhysicsBodies": {
+      "weakMobile": 45,
+      "normal": 110,
+      "desktop": 190
+    },
+    "frameTimeMs": {
+      "weakMobile": 33.4,
+      "laptop": 16.7,
+      "gamingPc": 6.9
+    },
+    "network": {
+      "downKbpsPerClient": 45,
+      "upKbpsPerClient": 8,
+      "snapshotHz": {
+        "min": 10,
+        "max": 20
+      }
+    },
+    "server": {
+      "tickBudgetMs": 8,
+      "physicsStepMs": 5,
+      "snapshotBuildMs": 4,
+      "maxRooms": 30
+    }
+  },
+  "scenarios": [
+    {
+      "players": 2,
+      "simulatedClients": 2,
+      "connectedAll": true,
+      "roomCode": "S7KBW",
+      "mapId": "logistics",
+      "mode": "chaos_shift",
+      "durationSec": 5,
+      "inputHz": 20,
+      "snapshotsPerClient": 78,
+      "avgSnapshotHzPerClient": 15.6,
+      "rxKbpsPerClient": 114.42,
+      "txKbpsPerClient": 34.19,
+      "fxEventsPerClient": 0,
+      "pingP50Ms": 1.1,
+      "pingP95Ms": 1.6,
+      "pingJitterMs": 0.37,
+      "server": {
+        "version": "3.0.0",
+        "tickMsEma": null,
+        "tickMsPeak": null,
+        "tickMsAvg": null,
+        "physicsStepMs": 0.6756,
+        "snapshotMsEma": null,
+        "overloaded": false,
+        "activeProps": 0,
+        "propCount": 90,
+        "heapMb": 213,
+        "eventLoopLagMs": null,
+        "rooms": 2,
+        "snapshotsBuilt": null
+      }
+    },
+    {
+      "players": 8,
+      "simulatedClients": 8,
+      "connectedAll": true,
+      "roomCode": "P8ZQX",
+      "mapId": "logistics",
+      "mode": "chaos_shift",
+      "durationSec": 5,
+      "inputHz": 20,
+      "snapshotsPerClient": 80,
+      "avgSnapshotHzPerClient": 16,
+      "rxKbpsPerClient": 190.66,
+      "txKbpsPerClient": 34.53,
+      "fxEventsPerClient": 0,
+      "pingP50Ms": 1.8,
+      "pingP95Ms": 2.2,
+      "pingJitterMs": 1.11,
+      "server": {
+        "version": "3.0.0",
+        "tickMsEma": null,
+        "tickMsPeak": null,
+        "tickMsAvg": null,
+        "physicsStepMs": 0.9304,
+        "snapshotMsEma": null,
+        "overloaded": false,
+        "activeProps": 2,
+        "propCount": 92,
+        "heapMb": 229,
+        "eventLoopLagMs": null,
+        "rooms": 3,
+        "snapshotsBuilt": null
+      }
+    }
+  ],
+  "budgetCheck": {
+    "violations": [
+      {
+        "metric": "players=2:rxKbpsPerClient",
+        "value": 114.42,
+        "limit": 56.25,
+        "note": "Netzwerk-Downlink pro Client"
+      },
+      {
+        "metric": "players=2:txKbpsPerClient",
+        "value": 34.19,
+        "limit": 12,
+        "note": "Netzwerk-Uplink pro Client"
+      },
+      {
+        "metric": "players=8:rxKbpsPerClient",
+        "value": 190.66,
+        "limit": 56.25,
+        "note": "Netzwerk-Downlink pro Client"
+      },
+      {
+        "metric": "players=8:txKbpsPerClient",
+        "value": 34.53,
+        "limit": 12,
+        "note": "Netzwerk-Uplink pro Client"
+      }
+    ],
+    "blocked": true,
+    "justified": false,
+    "justification": ""
+  }
+}
