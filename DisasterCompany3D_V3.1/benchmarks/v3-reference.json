@@ -1,0 +1,198 @@
+{
+  "generatedAt": "2026-12-22T08:33:31.352Z",
+  "label": "v3",
+  "serverUrl": "http://127.0.0.1:3002",
+  "version": "3.0.0",
+  "note": "Server-/Netzwerk-Benchmark mit simulierten Socket.IO-Clients. Client-FPS und Draw Calls werden nicht in Node gemessen; siehe PERFORMANCE_REPORT.md.",
+  "env": {
+    "node": "v24.22.1",
+    "platform": "linux",
+    "arch": "x64",
+    "cpus": 2,
+    "totalMemMb": 3911,
+    "serverPerf": {
+      "rooms": 7,
+      "playingRooms": 7,
+      "players": 63,
+      "activeProps": 671,
+      "avgTickMs": 0.71,
+      "peakTickMs": 101.95,
+      "avgSnapshotMs": 0.89,
+      "overloadedRooms": 0,
+      "heapUsedMb": 49,
+      "rssMb": 340,
+      "eventLoopMs": 0.63,
+      "uptimeSec": 93,
+      "maxPlayersPerRoomTested": 32
+    }
+  },
+  "budgets": {
+    "drawCalls": {
+      "ultraPerformance": 120,
+      "low": 220,
+      "medium": 350,
+      "high": 520,
+      "ultra": 650
+    },
+    "activePhysicsBodies": {
+      "weakMobile": 45,
+      "normal": 110,
+      "desktop": 190
+    },
+    "frameTimeMs": {
+      "weakMobile": 33.4,
+      "laptop": 16.7,
+      "gamingPc": 6.9
+    },
+    "network": {
+      "downKbpsPerClient": 300,
+      "upKbpsPerClient": 45,
+      "snapshotHz": {
+        "min": 10,
+        "max": 20
+      }
+    },
+    "server": {
+      "tickBudgetMs": 8,
+      "physicsStepMs": 5,
+      "snapshotBuildMs": 4,
+      "maxRooms": 30
+    }
+  },
+  "scenarios": [
+    {
+      "players": 2,
+      "simulatedClients": 2,
+      "connectedAll": true,
+      "roomCode": "3LVTV",
+      "mapId": "logistics",
+      "mode": "chaos_shift",
+      "durationSec": 8,
+      "inputHz": 20,
+      "snapshotsPerClient": 122,
+      "avgSnapshotHzPerClient": 15.25,
+      "rxKbpsPerClient": 104.36,
+      "txKbpsPerClient": 34.86,
+      "fxEventsPerClient": 0,
+      "pingP50Ms": 0.9,
+      "pingP95Ms": 2.4,
+      "pingJitterMs": 0.8,
+      "server": {
+        "version": "3.0.0",
+        "tickMsEma": 0.8,
+        "tickMsPeak": 65.79,
+        "physicsStepMs": 0.5996,
+        "snapshotMsEma": 0.9,
+        "overloaded": false,
+        "activeProps": 0,
+        "propCount": 93,
+        "heapMb": 344,
+        "eventLoopLagMs": 0.69,
+        "rooms": 6,
+        "snapshotsBuilt": null
+      }
+    },
+    {
+      "players": 8,
+      "simulatedClients": 8,
+      "connectedAll": true,
+      "roomCode": "JWR2B",
+      "mapId": "logistics",
+      "mode": "chaos_shift",
+      "durationSec": 8,
+      "inputHz": 20,
+      "snapshotsPerClient": 118,
+      "avgSnapshotHzPerClient": 14.75,
+      "rxKbpsPerClient": 163.22,
+      "txKbpsPerClient": 34.87,
+      "fxEventsPerClient": 0,
+      "pingP50Ms": 0.7,
+      "pingP95Ms": 2.5,
+      "pingJitterMs": 0.73,
+      "server": {
+        "version": "3.0.0",
+        "tickMsEma": 0.92,
+        "tickMsPeak": 65.79,
+        "physicsStepMs": 0.7711,
+        "snapshotMsEma": 0.86,
+        "overloaded": false,
+        "activeProps": 1,
+        "propCount": 98,
+        "heapMb": 344,
+        "eventLoopLagMs": 1.06,
+        "rooms": 6,
+        "snapshotsBuilt": null
+      }
+    },
+    {
+      "players": 16,
+      "simulatedClients": 16,
+      "connectedAll": true,
+      "roomCode": "C8M95",
+      "mapId": "logistics",
+      "mode": "chaos_shift",
+      "durationSec": 8,
+      "inputHz": 20,
+      "snapshotsPerClient": 122,
+      "avgSnapshotHzPerClient": 15.25,
+      "rxKbpsPerClient": 234.14,
+      "txKbpsPerClient": 34.87,
+      "fxEventsPerClient": 0,
+      "pingP50Ms": 1,
+      "pingP95Ms": 3.4,
+      "pingJitterMs": 1.01,
+      "server": {
+        "version": "3.0.0",
+        "tickMsEma": 1.29,
+        "tickMsPeak": 65.79,
+        "physicsStepMs": 1.5935,
+        "snapshotMsEma": 0.86,
+        "overloaded": false,
+        "activeProps": 1,
+        "propCount": 92,
+        "heapMb": 344,
+        "eventLoopLagMs": 0.8,
+        "rooms": 7,
+        "snapshotsBuilt": null
+      }
+    },
+    {
+      "players": 32,
+      "simulatedClients": 32,
+      "connectedAll": true,
+      "roomCode": "KDUXZ",
+      "mapId": "logistics",
+      "mode": "chaos_shift",
+      "durationSec": 8,
+      "inputHz": 20,
+      "snapshotsPerClient": 86,
+      "avgSnapshotHzPerClient": 10.75,
+      "rxKbpsPerClient": 263.57,
+      "txKbpsPerClient": 34.87,
+      "fxEventsPerClient": 0,
+      "pingP50Ms": 0.9,
+      "pingP95Ms": 7.2,
+      "pingJitterMs": 2.27,
+      "server": {
+        "version": "3.0.0",
+        "tickMsEma": 1.02,
+        "tickMsPeak": 65.79,
+        "physicsStepMs": 1.6994,
+        "snapshotMsEma": 1.09,
+        "overloaded": false,
+        "activeProps": 6,
+        "propCount": 98,
+        "heapMb": 350,
+        "eventLoopLagMs": 0.7,
+        "rooms": 7,
+        "snapshotsBuilt": null
+      }
+    }
+  ],
+  "budgetCheck": {
+    "violations": [],
+    "blocked": false,
+    "justified": false,
+    "justification": ""
+  }
+}
