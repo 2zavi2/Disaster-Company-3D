@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1424" />
+  <meta name="description" content="Disaster Company 3D – kostenloses 3D-Mehrspieler-Logistikspiel im Browser. Sortiere Pakete, fahre Gabelstapler und überlebe das Lagerchaos mit deinem Team." />
+  <title>Disaster Company 3D – V3.1 Aufgaben, Foto-Modus &amp; Grafik-Feinschliff</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+<div id="app">
+  <canvas id="menu-canvas" class="menu-bg" aria-hidden="true"></canvas>
+  <div class="menu-vignette" aria-hidden="true"></div>
+
+  <!-- Boot -->
+  <div id="boot-screen" class="overlay-screen">
+    <div class="boot-inner">
+      <img src="/logo.svg" alt="Disaster Company 3D Logo" class="boot-logo" />
+      <h1 class="boot-title">DISASTER COMPANY <span>3D</span></h1>
+      <div class="spinner"></div>
+      <p id="boot-text">Verbinde mit dem Server …</p>
+      <button id="boot-retry" class="btn btn-secondary hidden">Erneut versuchen</button>
+    </div>
+  </div>
+
+  <!-- Login -->
+  <section id="screen-login" class="screen hidden" aria-label="Anmeldung">
+    <div class="login-wrap">
+      <div class="brand">
+        <img src="/logo.svg" alt="" class="brand-logo" />
+        <div>
+          <h1 class="brand-title">DISASTER COMPANY <span>3D</span></h1>
+          <p class="brand-sub">Logistik- & Hafen-Chaos im Mehrspieler-Modus · V3.1 Aufgaben, Foto-Modus &amp; Grafik-Feinschliff</p>
+        </div>
+      </div>
+      <div class="panel login-card">
+        <h2>Einloggen oder Konto erstellen</h2>
+        <p class="muted">Gib einen Benutzernamen ein. Ist der Name neu, wird automatisch ein Spielstand angelegt. Eine PIN ist optional – schützt aber deinen Fortschritt.</p>
+        <form id="login-form" autocomplete="off" novalidate>
+          <label class="field">
+            <span>Benutzername</span>
+            <input id="login-username" name="username" maxlength="18" minlength="3" required autocomplete="username" placeholder="z. B. LagerProfi" spellcheck="false" />
+          </label>
+          <label class="field">
+            <span>PIN <small>(optional, 4–8 Ziffern)</small></span>
+            <input id="login-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="current-password" placeholder="••••" />
+          </label>
+          <div id="login-error" class="form-error hidden" role="alert"></div>
+          <div id="login-hint" class="form-hint hidden"></div>
+          <button type="submit" id="login-submit" class="btn btn-primary btn-xl btn-block">▶ Los geht's</button>
+        </form>
+        <ul class="login-facts">
+          <li><span>🔒</span> PINs werden sicher gehasht und nie im Klartext gespeichert</li>
+          <li><span>💾</span> Dein Spielstand wird automatisch alle 30 Sekunden gespeichert</li>
+          <li><span>🌐</span> Läuft kostenlos im Browser – gemeinsam mit Freunden per Servercode</li>
+        </ul>
+        <div class="login-status"><span id="login-status-dot" class="status-dot"></span><span id="login-status-text">Server wird geprüft …</span></div>
+      </div>
+      <p class="login-foot">Tipp: Mit <code>?room=CODE</code> in der Adresse trittst du einem Server direkt bei.</p>
+    </div>
+  </section>
+
+  <!-- Hauptmenü -->
+  <section id="screen-menu" class="screen hidden" aria-label="Hauptmenü">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <img src="/logo.svg" alt="" />
+        <div><strong>DISASTER COMPANY <span>3D</span></strong><small>V3.1 · Aufgaben, Foto-Modus &amp; Grafik-Feinschliff</small></div>
+      </div>
+      <div class="topbar-user">
+        <span id="top-money" class="chip chip-money">💰 0 €</span>
+        <span id="top-level" class="chip chip-level">Lv. 1 · Praktikant</span>
+        <span id="top-user" class="chip chip-user">👤 Spieler</span>
+        <span id="top-ping" class="chip chip-ping"><span class="status-dot" id="top-ping-dot"></span><span id="top-ping-text">Online</span></span>
+      </div>
+    </header>
+
+    <div class="menu-layout">
+      <nav class="sidebar" aria-label="Menünavigation">
+        <button class="nav-btn active" data-section="play"><span class="nav-ico">🎮</span>Spielen</button>
+        <button class="nav-btn" data-section="create"><span class="nav-ico">🏠</span>Server erstellen</button>
+        <button class="nav-btn" data-section="join"><span class="nav-ico">🔑</span>Server beitreten</button>
+        <button class="nav-btn" data-section="servers"><span class="nav-ico">📡</span>Serverliste</button>
+        <div class="nav-sep"></div>
+        <button class="nav-btn" data-section="character"><span class="nav-ico">🧑‍🚀</span>Charakter</button>
+        <button class="nav-btn" data-section="shop"><span class="nav-ico">🛒</span>Shop</button>
+        <button class="nav-btn" data-section="profile"><span class="nav-ico">👤</span>Profil</button>
+        <button class="nav-btn" data-section="stats"><span class="nav-ico">📊</span>Statistiken</button>
+        <button class="nav-btn" data-section="company"><span class="nav-ico">🏢</span>Firma</button>
+        <button class="nav-btn" data-section="leaderboard"><span class="nav-ico">🏆</span>Bestenlisten</button>
+        <button class="nav-btn" data-section="tasks"><span class="nav-ico">🎯</span>Aufgaben</button>
+        <button class="nav-btn" data-section="settings"><span class="nav-ico">⚙️</span>Einstellungen</button>
+        <button class="nav-btn" data-section="guide"><span class="nav-ico">📖</span>Anleitung</button>
+        <div class="sidebar-foot"><button id="menu-logout" class="btn btn-ghost btn-sm">🚪 Abmelden</button></div>
+      </nav>
+
+      <main class="menu-content">
+        <!-- Spielen -->
+        <section class="menu-section" data-section="play">
+          <div class="hero panel">
+            <div class="hero-glow" aria-hidden="true"></div>
+            <span class="eyebrow">Willkommen zurück, <span id="play-username">Spieler</span>!</span>
+            <h2>Die Halle ruft. <span>Bereit für die Schicht?</span></h2>
+            <p class="hero-text">Logistikzentrum und Hafen mit 14 Fahrzeugen, Berufen, Firmen und Sabotage – jetzt mit Aufgaben-Zentrale (täglich, wöchentlich, Karriere), Auftrags-Editor für eigene Auftragspläne, Foto-Modus, Barrierefreiheit und PC-Test für die Grafik. Dazu automatische Qualitätssteuerung und Live-Performance-Monitor (F3).</p>
+            <div class="hero-actions">
+              <button id="btn-quick-create" class="btn btn-primary btn-xl">🚀 Schnellstart – eigenen Server öffnen</button>
+              <button class="btn btn-secondary btn-xl" data-goto="join">🔑 Mit Code beitreten</button>
+              <button class="btn btn-secondary btn-xl" data-goto="servers">📡 Serverliste</button>
+            </div>
+            <div class="hero-stats" id="hero-stats"></div>
+          </div>
+          <div class="cards-3" id="play-features">
+            <div class="feature-card panel"><div class="feature-ico">📦</div><h3>33 Auftragstypen &amp; Ketten</h3><p>Von Sortieren und Kühlware über Kranverladung, Schiffsentladung bis zu mehrstufigen Großaufträgen – mit bis zu 32 Spielern.</p></div>
+            <div class="feature-card panel"><div class="feature-ico">🚜</div><h3>14 Fahrzeuge &amp; Maschinen</h3><p>Sattelzug mit Anhänger, Radlader, Bagger, Mobilkran, Containertransporter, E-Lieferwagen, Reinigungstraktor, Abschlepper, Hochregalstapler &amp; Hafenkräne.</p></div>
+            <div class="feature-card panel"><div class="feature-ico">🌀</div><h3>Chaos Shift &amp; 30 Ereignisse</h3><p>Neuer Modus mit 12 chaotischen Ereignissen, Host-Reglern für Häufigkeit und Intensität, 10 neuen Gegenständen und Performance-Budget-Begrenzung.</p></div>
+          </div>
+          <div class="cards-3">
+            <div class="feature-card panel small"><div class="feature-ico">🤝</div><h3>Bis zu 32 Spieler</h3><p>Öffentliche oder private Räume mit 5-stelligem Code. Host kann Einstellungen, Ereignisse und Sabotage steuern.</p></div>
+            <div class="feature-card panel small"><div class="feature-ico">🏆</div><h3>Ränge, Berufe &amp; Shop</h3><p>8 Berufe mit eigenen XP und Stationen, 80 Shop-Items inkl. Tänze, Emotes und Fahrzeuglackierungen sowie ein 3D-Charaktereditor.</p></div>
+            <div class="feature-card panel small"><div class="feature-ico">📱</div><h3>PC, Gamepad &amp; Touch</h3><p>Maus &amp; Tastatur, Controller oder Smartphone im Querformat – dein Fortschritt bleibt auf allen Geräten erhalten.</p></div>
+          </div>
+        </section>
+
+        <!-- Server erstellen -->
+        <section class="menu-section hidden" data-section="create">
+          <div class="panel form-panel">
+            <span class="eyebrow">Eigene Halle</span>
+            <h2>Server erstellen</h2>
+            <p class="muted">Öffne einen Raum für dich und dein Team. Als Host kannst du später in der Lobby alles anpassen.</p>
+            <form id="create-form" novalidate>
+              <div class="form-grid">
+                <label class="field span-2"><span>Lobbyname</span><input id="create-name" maxlength="28" placeholder="z. B. Schicht der Chaoten" /></label>
+                <label class="field"><span>Maximale Spielerzahl</span><input id="create-max" type="number" min="1" max="32" value="12" /></label>
+                <label class="field"><span>Ereignisse</span>
+                  <select id="create-events">
+                    <option value="off">Aus</option>
+                    <option value="low">Selten</option>
+                    <option value="normal" selected>Normal</option>
+                    <option value="high">Häufig</option>
+                  </select>
+                </label>
+              </div>
+              <div class="toggle-grid">
+                <label class="toggle"><input id="create-private" type="checkbox" /><span class="toggle-ui"></span><span><strong>Privater Raum</strong><small>Nur per Code beitretbar</small></span></label>
+                <label class="toggle"><input id="create-late" type="checkbox" checked /><span class="toggle-ui"></span><span><strong>Spätbeitritt erlauben</strong><small>Spieler können während der Runde dazukommen</small></span></label>
+                <label class="toggle"><input id="create-sabotage" type="checkbox" checked /><span class="toggle-ui"></span><span><strong>Sabotage erlaubt</strong><small>Schubsen und Rempeln mit 5-Sekunden-Abklingzeit</small></span></label>
+              </div>
+              <div id="create-error" class="form-error hidden" role="alert"></div>
+              <div class="form-actions">
+                <button type="submit" id="create-submit" class="btn btn-primary btn-xl">🏠 Raum erstellen</button>
+                <button type="button" class="btn btn-ghost" data-goto="play">Zurück</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Server beitreten -->
+        <section class="menu-section hidden" data-section="join">
+          <div class="panel form-panel narrow">
+            <span class="eyebrow">Mit Freunden spielen</span>
+            <h2>Server beitreten</h2>
+            <p class="muted">Gib den 5-stelligen Servercode ein, den du vom Host bekommen hast.</p>
+            <form id="join-form" novalidate>
+              <label class="field"><span>Servercode</span><input id="join-code" class="code-input" maxlength="6" placeholder="ABC12" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
+              <div id="join-error" class="form-error hidden" role="alert"></div>
+              <div class="form-actions">
+                <button type="submit" id="join-submit" class="btn btn-primary btn-xl">🔑 Beitreten</button>
+                <button type="button" class="btn btn-ghost" data-goto="servers">📡 Serverliste anzeigen</button>
+              </div>
+            </form>
+            <div class="info-box"><strong>💡 Gut zu wissen</strong><p>Der Host findest du in der Lobby. Ist Spätbeitritt deaktiviert, kannst du nur in der Lobby beitreten, solange die Runde noch nicht läuft.</p></div>
+          </div>
+        </section>
+
+        <!-- Serverliste -->
+        <section class="menu-section hidden" data-section="servers">
+          <div class="section-head">
+            <div><span class="eyebrow">Öffentliche Räume</span><h2>Serverliste</h2></div>
+            <div class="section-head-actions"><span id="servers-online" class="chip">🟢 0 online</span><button id="servers-refresh" class="btn btn-secondary btn-sm">🔄 Aktualisieren</button></div>
+          </div>
+          <div id="servers-note" class="muted small"></div>
+          <div id="servers-list" class="servers-list"></div>
+        </section>
+
+        <!-- Charakter -->
+        <section class="menu-section hidden" data-section="character">
+          <div class="section-head">
+            <div><span class="eyebrow">Dein Look</span><h2>Charakter anpassen</h2></div>
+            <div class="section-head-actions"><span id="char-money" class="chip chip-money">💰 0 €</span></div>
+          </div>
+          <div class="char-layout">
+            <div class="panel char-preview-panel">
+              <canvas id="char-preview-canvas"></canvas>
+              <div class="char-preview-glow" aria-hidden="true"></div>
+              <div class="char-preview-name" id="char-preview-name">Dein Charakter</div>
+              <p class="char-preview-hint">Freigeschaltete Teile werden sofort ausgerüstet und gespeichert. Ziehen dreht den Charakter.</p>
+              <div class="char-editor-row">
+                <button class="btn btn-ghost btn-sm" id="char-rot-left" title="Nach links drehen">⟲</button>
+                <button class="btn btn-ghost btn-sm" id="char-rot-right" title="Nach rechts drehen">⟳</button>
+                <button class="btn btn-secondary btn-sm" id="char-rot-auto" title="Automatisch drehen">🔄 Auto</button>
+                <button class="btn btn-ghost btn-sm" id="char-reset-view" title="Ansicht zurücksetzen">⌂</button>
+              </div>
+            </div>
+            <div class="panel char-picker">
+              <div id="char-cats" class="tabs"></div>
+              <div id="char-items" class="item-grid"></div>
+              <div id="char-selected" class="char-selected"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Shop -->
+        <section class="menu-section hidden" data-section="shop">
+          <div class="section-head">
+            <div><span class="eyebrow">Mit erspieltem Geld einkaufen</span><h2>Shop</h2></div>
+            <div class="section-head-actions"><span id="shop-money" class="chip chip-money">💰 0 €</span></div>
+          </div>
+          <p class="muted">Hier kaufst du nur mit Spielgeld, das du durch erfüllte Aufträge verdienst. Echtgeld-Zahlungen gibt es nicht.</p>
+          <div id="shop-filters" class="tabs"></div>
+          <div id="shop-grid" class="shop-grid"></div>
+        </section>
+
+        <!-- Profil -->
+        <section class="menu-section hidden" data-section="profile">
+          <div class="section-head">
+            <div><span class="eyebrow">Dein Spielstand</span><h2>Profil</h2></div>
+            <div class="section-head-actions"><button id="profile-logout" class="btn btn-danger btn-sm">🚪 Abmelden</button></div>
+          </div>
+          <div class="profile-layout">
+            <div class="panel profile-card">
+              <div class="profile-top">
+                <div class="profile-avatar" id="profile-avatar">👷</div>
+                <div class="profile-id">
+                  <h3 id="profile-username">Spieler</h3>
+                  <div class="profile-tags"><span class="badge rank-badge" id="profile-rank">Praktikant</span><span class="badge level-badge" id="profile-level">Level 1</span></div>
+                </div>
+                <div class="profile-money" id="profile-money">0 €</div>
+              </div>
+              <div class="xp-row"><div class="xp-bar"><div class="xp-fill" id="profile-xpbar"></div></div><span id="profile-xptext">0 / 100 XP</span></div>
+              <div class="profile-facts">
+                <div><small>Nächster Rang</small><strong id="profile-nextrank">—</strong></div>
+                <div><small>Erstellungsdatum</small><strong id="profile-created">—</strong></div>
+                <div><small>Spielzeit</small><strong id="profile-playtime">—</strong></div>
+                <div><small>Erfüllte Aufträge</small><strong id="profile-orders">0</strong></div>
+              </div>
+              <div class="profile-mini" id="profile-mini-stats"></div>
+            </div>
+            <div class="panel pin-card">
+              <h3>🔐 PIN-Schutz</h3>
+              <p class="muted small">Eine PIN schützt deinen Spielstand vor fremdem Zugriff. Sie besteht aus 4–8 Ziffern. Ohne PIN kann jeder mit deinem Benutzernamen deinen Spielstand öffnen.</p>
+              <div id="pin-state" class="pin-state"></div>
+              <form id="pin-form" novalidate>
+                <label class="field" id="pin-current-field"><span>Aktuelle PIN <small>(falls vorhanden)</small></span><input id="pin-current" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••" /></label>
+                <label class="field"><span>Neue PIN <small>(4–8 Ziffern)</small></span><input id="pin-new" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Neue PIN" /></label>
+                <div id="pin-status" class="form-hint hidden"></div>
+                <div class="form-actions">
+                  <button type="submit" id="pin-submit" class="btn btn-primary">PIN speichern</button>
+                  <button type="button" id="pin-remove" class="btn btn-ghost hidden">PIN entfernen</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- Statistiken -->
+        <section class="menu-section hidden" data-section="stats">
+          <div class="section-head"><div><span class="eyebrow">Deine Bilanz</span><h2>Statistiken</h2></div></div>
+          <div id="stats-grid" class="stats-grid"></div>
+          <h3 class="section-subtitle">🧰 Berufe &amp; Spezialisierungen</h3>
+          <div id="stats-professions" class="profession-grid"></div>
+        </section>
+
+        <!-- Firma -->
+        <section class="menu-section hidden" data-section="company">
+          <div class="section-head">
+            <div><span class="eyebrow">Gemeinsam aufbauen</span><h2>Firma</h2></div>
+            <div class="section-head-actions"><button id="company-refresh" class="btn btn-secondary btn-sm">🔄 Aktualisieren</button></div>
+          </div>
+          <div id="company-root" class="company-root"><div class="muted">Lade Firmendaten …</div></div>
+        </section>
+
+        <!-- Bestenlisten -->
+        <section class="menu-section hidden" data-section="leaderboard">
+          <div class="section-head">
+            <div><span class="eyebrow">Die Besten der Disaster Company</span><h2>Bestenlisten</h2></div>
+            <div class="section-head-actions"><button id="leaderboard-refresh" class="btn btn-secondary btn-sm">🔄 Aktualisieren</button></div>
+          </div>
+          <div id="leaderboard-root" class="leaderboard-root"><div class="muted">Lade Bestenlisten …</div></div>
+        </section>
+
+        <!-- Aufgaben-Zentrale (V3.1) -->
+        <section class="menu-section hidden" data-section="tasks">
+          <div class="section-head">
+            <div><span class="eyebrow">Tagesziele, Wochenziele &amp; Karriere</span><h2>Aufgaben-Zentrale</h2></div>
+            <div class="section-head-actions"><span id="tasks-summary" class="chip">🎯 0 offen</span><button id="tasks-refresh" class="btn btn-secondary btn-sm">🔄 Aktualisieren</button></div>
+          </div>
+          <p class="muted">Erfülle Aufgaben im Spiel und löse hier Belohnungen in Spielgeld und XP ein. Tages- und Wochenaufgaben wechseln automatisch, Karriere-Meilensteine bleiben für immer.</p>
+          <div id="tasks-root" class="tasks-root"><div class="muted">Lade Aufgaben …</div></div>
+        </section>
+
+        <!-- Einstellungen -->
+        <section class="menu-section hidden" data-section="settings">
+          <div class="section-head">
+            <div><span class="eyebrow">Alles nach deinem Geschmack</span><h2>Einstellungen</h2></div>
+            <div class="section-head-actions"><span id="settings-status" class="chip">💾 Automatisch gespeichert</span></div>
+          </div>
+          <div class="settings-grid">
+            <div class="panel settings-card">
+              <h3>🖥️ Grafik</h3>
+              <div class="info-box small"><strong>🖥️ Erkanntes Gerät</strong><p id="gfx-device-info">Gerät wird geprüft …</p></div>
+              <div class="gfx-check">
+                <div class="gfx-check-text"><strong>🧪 Auf meinen PC anpassen</strong><small>Misst 3 Sekunden die Bildrate der 3D-Szene und empfiehlt passende Einstellungen für deinen PC.</small></div>
+                <button type="button" id="gfx-check-run" class="btn btn-primary btn-sm">▶ PC-Test starten</button>
+              </div>
+              <div id="gfx-check-result" class="gfx-check-result muted small">Noch kein Test durchgeführt. Das Profil „Automatisch“ nutzt Geräteerkennung und gemessene FPS.</div>
+              <label class="field"><span>Grafikprofil</span>
+                <select id="set-preset">
+                  <option value="auto">Automatisch (Gerät + Messung)</option>
+                  <option value="ultra_performance">Ultra Performance</option>
+                  <option value="low">Niedrig</option>
+                  <option value="medium">Mittel</option>
+                  <option value="high">Hoch</option>
+                  <option value="ultra">Ultra</option>
+                </select>
+              </label>
+              <label class="toggle compact"><input id="set-autopt" type="checkbox" /><span class="toggle-ui"></span><span><strong>Automatische Optimierung</strong><small>Senkt Qualität bei niedrigen FPS, erhöht sie bei stabiler Leistung (mit Hysterese)</small></span></label>
+              <label class="field"><span>Renderauflösung</span>
+                <select id="set-res">
+                  <option value="auto">Automatisch (dynamisch)</option>
+                  <option value="0.5">50 % – Ultra Performance</option>
+                  <option value="0.6">60 % – sehr schnell</option>
+                  <option value="0.7">70 %</option>
+                  <option value="0.75">75 % – schnell</option>
+                  <option value="0.85">85 %</option>
+                  <option value="0.9">90 % – scharf</option>
+                  <option value="1">100 % – volle Schärfe</option>
+                </select>
+              </label>
+              <div class="form-grid lobby-grid-2">
+                <label class="field"><span>FPS-Limit</span>
+                  <select id="set-fpslimit">
+                    <option value="30">30 FPS</option><option value="60">60 FPS</option><option value="90">90 FPS</option>
+                    <option value="120">120 FPS</option><option value="144">144 FPS</option><option value="0">Unbegrenzt</option>
+                  </select>
+                </label>
+                <label class="field"><span>Schattenqualität</span>
+                  <select id="set-shadow-quality">
+                    <option value="auto">Automatisch</option><option value="off">Aus</option><option value="low">Niedrig</option>
+                    <option value="medium">Mittel</option><option value="high">Hoch</option><option value="ultra">Ultra</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field"><span>Partikeleffekte</span>
+                <select id="set-particles"><option value="low">Niedrig</option><option value="medium">Mittel</option><option value="high">Hoch</option></select>
+              </label>
+              <label class="range-field"><span>Sichtweite <b id="set-view-val">110 m</b></span><input id="set-view" type="range" min="35" max="240" step="5" value="110" /></label>
+              <div class="form-grid lobby-grid-2">
+                <label class="field"><span>Texturqualität</span>
+                  <select id="set-texture"><option value="auto">Automatisch</option><option value="low">Niedrig</option><option value="medium">Mittel</option><option value="high">Hoch</option></select>
+                </label>
+                <label class="field"><span>Beleuchtung</span>
+                  <select id="set-lighting"><option value="auto">Automatisch</option><option value="low">Niedrig</option><option value="medium">Mittel</option><option value="high">Hoch</option></select>
+                </label>
+                <label class="field"><span>Modell-Detailstufe</span>
+                  <select id="set-detail"><option value="auto">Automatisch</option><option value="0">Stufe 0 – Minimal</option><option value="1">Stufe 1 – Niedrig</option><option value="2">Stufe 2 – Mittel</option><option value="3">Stufe 3 – Hoch</option></select>
+                </label>
+                <label class="field"><span>Netzwerk-Update-Rate</span>
+                  <select id="set-netrate"><option value="10">10 Hz – sparsam</option><option value="15">15 Hz – Standard</option><option value="20">20 Hz – flüssig</option></select>
+                </label>
+              </div>
+              <label class="toggle compact"><input id="set-reflections" type="checkbox" /><span class="toggle-ui"></span><span><strong>Reflexionen</strong><small>Wasser- und Oberflächenreflexionen (kostet GPU-Leistung)</small></span></label>
+              <label class="toggle compact"><input id="set-antialias" type="checkbox" /><span class="toggle-ui"></span><span><strong>Kantenglättung</strong><small>MSAA (wirkt nach Neustart der Spielszene)</small></span></label>
+              <label class="toggle compact"><input id="set-shadows" type="checkbox" /><span class="toggle-ui"></span><span><strong>Schatten</strong><small>Echtzeitschatten der Sonne</small></span></label>
+              <label class="toggle compact"><input id="set-fps" type="checkbox" /><span class="toggle-ui"></span><span><strong>FPS-Anzeige</strong><small>Bildrate im Spiel anzeigen</small></span></label>
+              <label class="range-field"><span>Blickfeld (FOV) <b id="set-fov-val">72°</b></span><input id="set-fov" type="range" min="55" max="95" step="1" value="72" /></label>
+              <label class="range-field"><span>HUD-Größe <b id="set-hudscale-val">100 %</b></span><input id="set-hudscale" type="range" min="80" max="130" step="5" value="100" /></label>
+              <div class="form-actions"><button type="button" id="set-graphics-reset" class="btn btn-ghost btn-sm">↺ Grafik zurücksetzen</button></div>
+              <p class="muted small">Alle Änderungen werden dauerhaft gespeichert. Einzelne Regler überschreiben das gewählte Profil; „Automatisch“ nutzt Geräteerkennung und gemessene FPS.</p>
+            </div>
+            <div class="panel settings-card">
+              <h3>🔊 Audio</h3>
+              <label class="range-field"><span>Gesamtlautstärke <b id="set-master-val">80 %</b></span><input id="set-master" type="range" min="0" max="100" step="1" value="80" /></label>
+              <label class="range-field"><span>Effekte <b id="set-sfx-val">90 %</b></span><input id="set-sfx" type="range" min="0" max="100" step="1" value="90" /></label>
+              <label class="range-field"><span>Umgebung <b id="set-ambient-val">55 %</b></span><input id="set-ambient" type="range" min="0" max="100" step="1" value="55" /></label>
+              <label class="toggle compact"><input id="set-muted" type="checkbox" /><span class="toggle-ui"></span><span><strong>Alles stummschalten</strong><small>Audio komplett aus</small></span></label>
+              <div class="info-box small"><strong>🔊 Hinweis</strong><p>Der Browser startet Audio erst nach deinem ersten Klick. Im Spiel schaltest du den Ton mit dem Lautsprecher-Knopf oben rechts stumm.</p></div>
+            </div>
+            <div class="panel settings-card">
+              <h3>🎮 Steuerung</h3>
+              <label class="range-field"><span>Maus-/Kameraempfindlichkeit <b id="set-sensitivity-val">1.0×</b></span><input id="set-sensitivity" type="range" min="20" max="300" step="5" value="100" /></label>
+              <label class="toggle compact"><input id="set-inverty" type="checkbox" /><span class="toggle-ui"></span><span><strong>Y-Achse umkehren</strong><small>Kamera neigt sich umgekehrt</small></span></label>
+              <label class="toggle compact"><input id="set-invertx" type="checkbox" /><span class="toggle-ui"></span><span><strong>X-Achse umkehren</strong><small>Kamera dreht horizontal umgekehrt</small></span></label>
+              <label class="range-field"><span>Kameraentfernung <b id="set-camdist-val">1.00×</b></span><input id="set-camdist" type="range" min="60" max="160" step="5" value="100" /></label>
+              <label class="range-field"><span>Controller-Deadzone <b id="set-deadzone-val">16 %</b></span><input id="set-deadzone" type="range" min="4" max="35" step="1" value="16" /></label>
+              <label class="range-field"><span>Touch-Bedienelemente-Größe <b id="set-touchscale-val">100 %</b></span><input id="set-touchscale" type="range" min="70" max="140" step="5" value="100" /></label>
+              <h4 class="keybind-title">Tastenbelegung <small>Klicke auf eine Taste, um sie neu zu belegen.</small></h4>
+              <div id="keybind-list" class="keybind-list"></div>
+              <div class="form-actions">
+                <button type="button" id="set-controls-reset" class="btn btn-ghost btn-sm">↺ Standard wiederherstellen</button>
+              </div>
+              <p class="muted small">Gamepad: linker Stick bewegen, rechter Stick Kamera, A springen, B greifen, X interagieren, Y werfen, LB/RB Gabel, Start Pause. Mobil: rechter Stick bewegen, linke Aktionsknöpfe, Kamera per Fingerziehen.</p>
+            </div>
+            <div class="panel settings-card">
+              <h3>♿ Barrierefreiheit &amp; Komfort</h3>
+              <label class="field"><span>Farbenblind-Hilfe</span>
+                <select id="set-colorblind">
+                  <option value="off">Aus</option>
+                  <option value="deuteranopia">Rot-Grün-Schwäche (Deuteranopie)</option>
+                  <option value="protanopia">Rot-Schwäche (Protanopie)</option>
+                  <option value="tritanopia">Blau-Gelb-Schwäche (Tritanopie)</option>
+                </select>
+              </label>
+              <label class="toggle compact"><input id="set-reduced-motion" type="checkbox" /><span class="toggle-ui"></span><span><strong>Weniger Bewegung</strong><small>Kein Kamerawackeln, deutlich weniger Partikel, ruhigere Oberfläche</small></span></label>
+              <label class="toggle compact"><input id="set-largetext" type="checkbox" /><span class="toggle-ui"></span><span><strong>Größere Schrift</strong><small>Vergrößert Texte in Menüs und Oberfläche</small></span></label>
+              <p class="muted small">Die Farbenblind-Hilfe verstärkt die Farbkontraste der 3D-Szene. „Weniger Bewegung“ schaltet Kamerawackeln ab und halbiert das Partikelbudget. Beides kann jederzeit geändert werden und wird dauerhaft gespeichert.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Anleitung -->
+        <section class="menu-section hidden" data-section="guide">
+          <div class="section-head"><div><span class="eyebrow">So überlebst du die Schicht</span><h2>Spielanleitung</h2></div></div>
+          <div class="guide-grid">
+            <div class="panel guide-card">
+              <h3>🎯 Ziel des Spiels</h3>
+              <p>Ihr arbeitet gemeinsam im <strong>Logistikzentrum</strong>. Der Server stellt automatisch nacheinander Aufträge aus <strong>10 Auftragstypen</strong> – von Sortieren und Beladen bis zu Team-Aufgaben. Jeder erfüllte Auftrag bringt <strong>Geld und XP</strong> für alle Beteiligten. Läuft die Zeit ab, gibt es keine Belohnung.</p>
+              <h3>🏅 Ränge</h3>
+              <ul class="rank-list">
+                <li><b>Level 1</b> Praktikant</li><li><b>Level 5</b> Lagerhelfer</li><li><b>Level 10</b> Lagermitarbeiter</li>
+                <li><b>Level 20</b> Teamleiter</li><li><b>Level 35</b> Lagerleiter</li><li><b>Level 50</b> Geschäftsführer</li>
+              </ul>
+            </div>
+            <div class="panel guide-card">
+              <h3>🕹️ Steuerung am PC</h3>
+              <div class="guide-keys" id="guide-controls-body"></div>
+              <p class="muted small">Klicke im Spiel ins Bild, um die Maus zu fangen (Esc gibt sie wieder frei). Alle Tasten lassen sich in den Einstellungen ändern. Pfeiltasten drehen die Kamera immer als Alternative.</p>
+            </div>
+            <div class="panel guide-card">
+              <h3>🚜 Fahrzeuge</h3>
+              <ul class="guide-list">
+                <li><b>Gabelstapler:</b> Paletten aufnehmen, wenn die Gabel tief genug ist und die Palette mittig vor der Gabel steht. Gabel heben/senken mit <b>R/C</b>, neigen mit <b>V</b>, Palette ablegen durch Absenken und Geradestellen.</li>
+                <li><b>Palettenheber:</b> wendig für einzelne Paletten in engen Gängen.</li>
+                <li><b>Lieferwagen:</b> Pakete in den Laderaum legen; mit <b>E</b> an der Fahrertür öffnest du die Tür. Achtung: Ladung kann verrutschen.</li>
+                <li>Fahrzeuge können Spieler umfahren und ins Taumeln bringen – langsam fahren!
+
+                </li>
+              </ul>
+            </div>
+            <div class="panel guide-card">
+              <h3>📦 Gegenstände &amp; Aufträge</h3>
+              <ul class="guide-list">
+                <li><b>Greifen/Ablegen/Werfen:</b> Leichte Gegenstände trägt eine Person. Schwere Pakete brauchen <b>zwei Spieler</b> (einer greift, der zweite kommt dazu) – allein ziehst du sie nur langsam.</li>
+                <li><b>Zerbrechliche Pakete</b> nehmen Schaden, wenn sie fallen oder geworfen werden. Bei 0 HP zerbrechen sie.</li>
+                <li><b>Förderbänder</b> transportieren Pakete. Der <b>Aufzug</b> verbindet Halle und Empore – mit <b>E</b> rufen.</li>
+                <li>Die leuchtenden <b>Markierungen</b> zeigen immer das aktuelle Auftragsziel. Der Lieferwagen wird dynamisch markiert.</li>
+                <li><b>Schubsen (X):</b> 5 Sekunden Abklingzeit, wenn der Host Sabotage erlaubt hat. Umgefahrene oder ragdollte Spieler stehen nach kurzer Zeit wieder auf.</li>
+              </ul>
+            </div>
+            <div class="panel guide-card">
+              <h3>⚡ Zufallsereignisse</h3>
+              <ul class="guide-list" id="guide-events-list">
+                <li>🔌 <b>Stromausfall</b> – Licht und Förderbänder fallen aus.</li>
+                <li>⚙️ <b>Defektes Förderband</b> – ein Band steht still und funkelt.</li>
+                <li>🧊 <b>Glatter Boden</b> – der Boden ist rutschig, bremst sanft ab.</li>
+                <li>🏚️ <b>Umgefallene Regale</b> – Hindernisse und Pakete liegen im Weg.</li>
+                <li>📦 <b>Großlieferung</b> – viele zusätzliche Pakete in der Warenannahme.</li>
+                <li>🛗 <b>Aufzug außer Betrieb</b> – der Aufzug fährt vorübergehend nicht.</li>
+                <li>🧭 <b>Fehlgeleitete Pakete</b> – Pakete landen an ungewöhnlichen Orten.</li>
+              </ul>
+              <p class="muted small">Der Host stellt die Häufigkeit in der Lobby ein (Aus, Selten, Normal, Häufig) und kann im Pausenmenü manuell ein Ereignis auslösen.</p>
+            </div>
+            <div class="panel guide-card">
+              <h3>📱 Mobil &amp; Gamepad</h3>
+              <p><strong>Smartphone/Tablet (Querformat):</strong> Rechts unten ist der Bewegungsstick, links die Aktionsknöpfe (Greifen, Werfen, Ablegen, Interagieren, Fahrzeug, Schubsen, Springen, Rennen). Mit dem Finger auf der Spielfläche drehst du die Kamera. Im Fahrzeug erscheinen zusätzliche Knöpfe für Gabel und Neigung.</p>
+              <p><strong>Gamepad:</strong> linker Stick bewegen, rechter Stick Kamera, A springen, B greifen, X interagieren, Y werfen, LB/RB Gabel, Start Pause.</p>
+              <p class="muted small">Hinweis: Die Touch-Steuerung ist für Querformat ausgelegt. Bei kleinen Bildschirmen wird die Qualität automatisch reduziert.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </section>
+
+  <!-- Lobby -->
+  <section id="screen-lobby" class="screen hidden" aria-label="Lobby">
+    <div class="lobby-wrap">
+      <header class="lobby-head panel">
+        <div class="lobby-head-left">
+          <span class="eyebrow">Lobby</span>
+          <h2 id="lobby-name">Raum</h2>
+          <div class="lobby-code-row">
+            <span class="lobby-code-label">Servercode</span>
+            <span class="lobby-code" id="lobby-code">-----</span>
+            <button id="lobby-copy" class="btn btn-ghost btn-sm">📋 Code kopieren</button>
+            <button id="lobby-copy-link" class="btn btn-ghost btn-sm">🔗 Einladungslink</button>
+          </div>
+        </div>
+        <div class="lobby-head-right">
+          <span id="lobby-state" class="badge">Warte auf Start</span>
+          <span id="lobby-count" class="chip">1/12</span>
+          <button id="lobby-leave" class="btn btn-danger btn-sm">← Raum verlassen</button>
+        </div>
+      </header>
+      <div class="lobby-grid">
+        <div class="panel lobby-players">
+          <h3>Spieler <small id="lobby-players-sub"></small></h3>
+          <div id="lobby-players" class="player-list"></div>
+          <div class="lobby-start-row">
+            <button id="lobby-start" class="btn btn-primary btn-xl">▶ Runde starten</button>
+            <p id="lobby-start-hint" class="muted small"></p>
+          </div>
+        </div>
+        <div class="panel lobby-settings">
+          <h3>Raumeinstellungen <small id="lobby-settings-role"></small></h3>
+          <div id="lobby-settings-form" class="lobby-settings-form">
+            <label class="field-row"><span>Maximale Spieler</span><input id="lobby-max" type="number" min="1" max="32" value="12" /></label>
+            <label class="toggle compact"><input id="lobby-late" type="checkbox" /><span class="toggle-ui"></span><span><strong>Spätbeitritt</strong><small>Beitritt während der Runde erlauben</small></span></label>
+            <label class="toggle compact"><input id="lobby-sabotage" type="checkbox" /><span class="toggle-ui"></span><span><strong>Sabotage</strong><small>Lustige Aktionen erlaubt (je ≥ 5 s Abklingzeit)</small></span></label>
+            <label class="field"><span>Spielmodus</span>
+              <select id="lobby-mode">
+                <option value="teamwork">🤝 Teamwork – alle arbeiten zusammen</option>
+                <option value="team_battle">⚔️ Team Battle – zwei Firmen gegeneinander</option>
+                <option value="disaster">🌪️ Disaster Mode – Ereignisse im Chaos-Takt</option>
+                <option value="sandbox">🧪 Sandbox – freies Spielen ohne Zeitlimit</option>
+                <option value="chaos_shift">🌀 Chaos Shift – Schicht mit regelmäßigen Chaos-Ereignissen</option>
+              </select>
+            </label>
+            <div class="form-grid lobby-grid-2 chaos-shift-settings">
+              <label class="field"><span>Chaos-Shift-Häufigkeit</span>
+                <select id="lobby-chaos-freq"><option value="off">Aus</option><option value="low">Selten</option><option value="normal">Normal</option><option value="high">Häufig</option><option value="chaos">Komplettes Chaos</option></select>
+              </label>
+              <label class="field"><span>Chaos-Intensität</span>
+                <select id="lobby-chaos-intensity"><option value="low">Sanft</option><option value="normal">Normal</option><option value="high">Wild</option></select>
+              </label>
+              <label class="field"><span>Max. gleichzeitige Ereignisse</span>
+                <select id="lobby-chaos-max"><option value="1">1 – sparsam</option><option value="2">2</option><option value="3">3 – volles Chaos</option></select>
+              </label>
+              <label class="field"><span>Netzwerk-Update-Rate</span>
+                <select id="lobby-netrate"><option value="10">10 Hz – sparsam</option><option value="15">15 Hz – Standard</option><option value="20">20 Hz – flüssig</option></select>
+              </label>
+            </div>
+            <label class="field"><span>Ereignishäufigkeit</span>
+              <select id="lobby-events">
+                <option value="off">Aus</option><option value="low">Selten</option><option value="normal">Normal</option><option value="high">Häufig</option><option value="chaos">Komplettes Chaos</option>
+              </select>
+            </label>
+            <div class="form-grid lobby-grid-2">
+              <label class="field"><span>Rundenzeit (Sek.)</span><input id="lobby-round-seconds" type="number" min="120" max="3600" step="30" value="600" /></label>
+              <label class="field"><span>Punktelimit Team Battle</span><input id="lobby-score-limit" type="number" min="3" max="50" value="10" /></label>
+            </div>
+            <div class="lobby-map-vote">
+              <span class="field-label">Karte &amp; Abstimmung</span>
+              <div id="lobby-vote" class="vote-grid"></div>
+            </div>
+            <div class="lobby-chain-box">
+              <span class="field-label">🎛️ Auftrags-Editor – eigener Auftragsplan</span>
+              <p class="muted small">Bestimme die Reihenfolge der nächsten Aufträge (bis zu 5, nur für die aktuelle Karte). Ohne Auswahl bleiben die Aufträge zufällig.</p>
+              <div class="lobby-chain-row">
+                <select id="lobby-chain-add"><option value="">Auftragstyp wählen …</option></select>
+                <button type="button" id="lobby-chain-add-btn" class="btn btn-secondary btn-sm">➕ Hinzufügen</button>
+              </div>
+              <div id="lobby-chain-list" class="lobby-chain-list"></div>
+              <div class="lobby-chain-row">
+                <input id="lobby-chain-code" maxlength="180" placeholder="Plan-Code, z. B. DCK1-sort_packages.load_van" autocomplete="off" spellcheck="false" />
+                <button type="button" id="lobby-chain-copy" class="btn btn-ghost btn-sm">📋 Kopieren</button>
+                <button type="button" id="lobby-chain-import" class="btn btn-secondary btn-sm">📥 Laden</button>
+              </div>
+              <div id="lobby-chain-status" class="muted small"></div>
+            </div>
+            <label class="toggle compact"><input id="lobby-rotation" type="checkbox" /><span class="toggle-ui"></span><span><strong>Kartenrotation</strong><small>Nach jeder Runde automatisch die nächste Karte</small></span></label>
+            <label class="toggle compact"><input id="lobby-auto" type="checkbox" /><span class="toggle-ui"></span><span><strong>Automatischer Rundenwechsel</strong><small>Neue Runde startet nach dem Ergebnis von selbst</small></span></label>
+            <div class="lobby-sabotage-box">
+              <span class="field-label">Sabotagemethoden (einzeln abschaltbar)</span>
+              <div id="lobby-sabotage-methods" class="sabotage-method-grid"></div>
+            </div>
+            <div class="form-actions"><button id="lobby-settings-save" class="btn btn-secondary btn-sm">💾 Einstellungen speichern</button><span id="lobby-settings-status" class="muted small"></span></div>
+          </div>
+          <div class="info-box small"><strong>ℹ️ Hinweis</strong><p>Nur der Host kann Einstellungen ändern, Spieler entfernen, die Runde starten und Ereignisse auslösen. Verlässt der Host den Raum, wird die Host-Rolle automatisch weitergegeben.</p></div>
+        </div>
+        <div class="panel lobby-chat">
+          <h3>Chat</h3>
+          <div id="lobby-chat-log" class="chat-log" aria-live="polite"></div>
+          <form id="lobby-chat-form" class="chat-form" autocomplete="off">
+            <input id="lobby-chat-input" maxlength="220" placeholder="Nachricht schreiben …" />
+            <button class="btn btn-primary btn-sm">Senden</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Spiel -->
+  <section id="screen-game" class="screen hidden" aria-label="Spiel">
+    <canvas id="game-canvas"></canvas>
+    <div id="hud" class="hud">
+      <div class="hud-top-left">
+        <div id="hud-room" class="hud-pill strong">Raum</div>
+        <div class="hud-meta"><span id="hud-players" class="hud-pill">0/0 Spieler</span><span id="hud-ping" class="hud-pill">– ms</span><span id="hud-fps" class="hud-pill">60 FPS</span><span id="hud-round" class="hud-pill hidden">Runde</span></div>
+        <canvas id="hud-minimap" class="hud-minimap" width="380" height="380" title="Minimap – Pfeil = Blickrichtung"></canvas>
+        <button id="hud-profession" class="hud-pill hud-prof-pill" title="Berufsauswahl öffnen">🧰 Lagerarbeiter · Stufe 1</button>
+        <div id="hud-profession-menu" class="hud-profession-menu hidden"></div>
+      </div>
+      <div class="hud-top-right">
+        <div class="hud-player-chip"><span class="hud-avatar">👷</span><div><strong id="hud-level">Lv. 1 · Praktikant</strong><small id="hud-money">0 €</small></div></div>
+        <div class="hud-top-btns">
+          <button id="hud-chaos-pill" class="hud-pill hidden" title="Chaos Shift aktiv">🌀 Chaos Shift</button>
+          <button id="hud-map-btn" class="hud-icon-btn" title="Kartenübersicht (M) · Klick setzt Wegpunkt">🗺️</button>
+          <button id="hud-sabotage-btn" class="hud-icon-btn" title="Sabotage-Menü">😈</button>
+          <button id="hud-rearcam-btn" class="hud-icon-btn" title="Rückfahrkamera dauerhaft ein/aus">📷</button>
+          <button id="hud-photo-btn" class="hud-icon-btn" title="Foto-Modus (P)">📸</button>
+          <button id="hud-debug-btn" class="hud-icon-btn desktop-only" title="Debug-Overlay (F3)">🐞</button>
+          <button id="hud-mute-btn" class="hud-icon-btn" title="Ton an/aus">🔊</button>
+          <button id="mobile-chat-btn" class="hud-icon-btn mobile-only" title="Chat">💬</button>
+          <button id="mobile-scoreboard-btn" class="hud-icon-btn mobile-only" title="Spielerliste">📋</button>
+          <button id="hud-pause-btn" class="hud-icon-btn" title="Pause (Esc)">⏸️</button>
+        </div>
+      </div>
+      <div id="hud-order-card" class="hud-order panel"><div id="hud-order-body"></div></div>
+      <div id="hud-tasks" class="hud-tasks hidden"></div>
+      <div id="hud-sabotage" class="hud-sabotage panel hidden">
+        <h4>😈 Sabotage</h4>
+        <div id="hud-sabotage-list" class="hud-sabotage-list"></div>
+        <small>Wirkt auf den nächsten Spieler in der Nähe. Mindestens 5 s Abklingzeit, Schutz vor Wiederholung.</small>
+      </div>
+      <pre id="hud-debug" class="hud-debug hidden"></pre>
+      <div id="map-overview" class="map-overview hidden">
+        <div class="map-overview-card panel">
+          <div class="map-overview-head"><h3>🗺️ Kartenübersicht · <span id="map-overview-name">Karte</span></h3><button id="map-overview-close" class="hud-icon-btn" title="Schließen (M)">✖</button></div>
+          <canvas id="map-overview-canvas" width="900" height="620"></canvas>
+          <div class="map-overview-legend"><span class="me">● Du</span><span class="mate">● Team</span><span class="order">● Auftragsziel</span><span class="wp">◆ Wegpunkt</span><span class="veh">■ Fahrzeug</span><span class="muted">Klick auf die Karte setzt/entfernt einen Wegpunkt.</span></div>
+        </div>
+      </div>
+      <div class="crosshair" aria-hidden="true"><span></span></div>
+      <div id="hud-carry" class="hud-carry hidden"></div>
+      <div id="hud-vehicle-panel" class="hud-vehicle panel hidden">
+        <div class="hud-veh-head"><strong id="hud-vehicle-name">Gabelstapler</strong><span id="hud-vehicle-speed">0 km/h</span></div>
+        <div class="hud-bar-row"><span id="hud-fork-label">Gabel</span><div class="hud-bar"><div id="hud-fork-fill" class="hud-bar-fill fork"></div></div></div>
+        <div class="hud-bar-row"><span>Neigung</span><div class="hud-bar"><div id="hud-tilt-fill" class="hud-bar-fill tilt"></div></div></div>
+        <div id="hud-vehicle-extra" class="hud-veh-extra"></div>
+        <div class="hud-veh-keys desktop-only">W/S Fahren · A/D Lenken · Leertaste Bremsen · R/C Heben · V Neigen · F Aussteigen</div>
+      </div>
+      <div id="hud-hint" class="hud-hint"></div>
+      <div id="hud-emotes" class="hud-emotes">
+        <button data-emote="wave" class="emote-btn" title="Winken">👋</button>
+        <button data-emote="dance" class="emote-btn" title="Tanzen">🕺</button>
+        <button data-emote="laugh" class="emote-btn" title="Lachen">😂</button>
+        <button data-emote="facepalm" class="emote-btn" title="Facepalm">🤦</button>
+        <button data-emote="emote" class="emote-btn" title="Ausgerüstetes Emote">😄</button>
+      </div>
+      <div id="hud-chat-log" class="hud-chat-log" aria-live="polite"></div>
+      <form id="chat-form" class="chat-form hud-chat-form" autocomplete="off">
+        <input id="chat-input" maxlength="220" placeholder="Nachricht an alle … (Enter senden, Esc abbrechen)" />
+        <button class="btn btn-primary btn-sm">Senden</button>
+      </form>
+      <div id="hud-scoreboard" class="scoreboard-overlay hidden">
+        <div class="panel scoreboard">
+          <h3>Spielerliste</h3>
+          <table><thead><tr><th>Spieler</th><th>Level</th><th>Rang</th><th>Status</th></tr></thead><tbody id="hud-scoreboard-body"></tbody></table>
+          <small class="desktop-only">Tab gedrückt halten zum Anzeigen · Esc für Pause</small>
+          <small class="mobile-only">Tippe erneut auf 📋 zum Schließen</small>
+        </div>
+      </div>
+
+      <div id="mobile-controls" class="mobile-controls">
+        <div class="touch-actions">
+          <button data-touch-action="grab" class="tbtn tbtn-grab walk-only">Greifen</button>
+          <button data-touch-action="throw" class="tbtn tbtn-throw walk-only">Werfen</button>
+          <button data-touch-action="drop" class="tbtn tbtn-drop walk-only">Ablegen</button>
+          <button data-touch-action="rotate" class="tbtn tbtn-rotate walk-only">Drehen</button>
+          <button data-touch-action="interact" class="tbtn tbtn-interact walk-only">Interagieren</button>
+          <button data-touch-action="shove" class="tbtn tbtn-shove walk-only">Schubsen</button>
+          <button data-touch-action="vehicle" class="tbtn tbtn-vehicle">Fahrzeug</button>
+          <button data-touch-action="jump" class="tbtn tbtn-jump">Springen</button>
+          <button data-touch-action="sprint" class="tbtn tbtn-sprint">Rennen</button>
+          <button data-touch-action="forkUp" class="tbtn tbtn-fork vehicle-only">Gabel ▲</button>
+          <button data-touch-action="forkDown" class="tbtn tbtn-fork vehicle-only">Gabel ▼</button>
+          <button data-touch-action="tilt" class="tbtn tbtn-tilt vehicle-only">Neigen</button>
+          <button data-touch-action="chat" class="tbtn tbtn-chat">💬</button>
+        </div>
+        <div id="joystick-move" class="joystick" aria-label="Bewegungsstick">
+          <div id="joystick-knob" class="joystick-knob"></div>
+          <span class="joystick-label">Bewegen</span>
+        </div>
+      </div>
+
+      <div id="game-loading" class="game-loading hidden"><div class="spinner"></div><p id="game-loading-text">Welt wird geladen …</p></div>
+      <div id="hud-paused" class="hud-paused hidden"><div class="pause-veil"></div></div>
+    </div>
+    <div id="rear-cam-frame" class="rear-cam-frame hidden"><span>📷 Rückfahrkamera</span></div>
+    <!-- Foto-Modus (V3.1): HUD ausblenden, Kamera frei ausrichten, Filter, PNG speichern -->
+    <div id="photo-overlay" class="photo-overlay hidden" role="dialog" aria-label="Foto-Modus">
+      <div class="photo-top">
+        <div class="photo-title"><strong>📸 Foto-Modus</strong><small>Ziehen = Kamera drehen · Mausrad = Zoom · P oder Esc = beenden</small></div>
+        <button id="photo-exit" class="btn btn-secondary btn-sm">✖ Beenden</button>
+      </div>
+      <div class="photo-bottom">
+        <label class="field"><span>Filter</span>
+          <select id="photo-filter">
+            <option value="none">Original</option><option value="noir">Schwarz-Weiß</option><option value="vintage">Sepia</option>
+            <option value="warm">Warm</option><option value="cool">Kühl</option><option value="vivid">Kräftig</option>
+          </select>
+        </label>
+        <label class="range-field photo-range"><span>Blickfeld <b id="photo-fov-val">72°</b></span><input id="photo-fov" type="range" min="30" max="100" step="1" value="72" /></label>
+        <label class="range-field photo-range"><span>Abstand <b id="photo-zoom-val">5.0 m</b></span><input id="photo-zoom" type="range" min="20" max="160" step="5" value="50" /></label>
+        <button id="photo-shot" class="btn btn-primary">📸 Foto aufnehmen</button>
+        <span id="photo-status" class="muted small"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pause -->
+  <div id="pause-overlay" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-label="Pausenmenü">
+    <div class="pause-card panel">
+      <span class="eyebrow">Pausenmenü</span>
+      <h2>⏸️ Pause</h2>
+      <p class="muted">Raum: <span id="pause-room"></span></p>
+      <div class="pause-actions">
+        <button id="pause-resume" class="btn btn-primary btn-xl">▶ Weiterspielen</button>
+        <div class="pause-row">
+          <button id="pause-guide-toggle" class="btn btn-secondary">🎮 Steuerung anzeigen</button>
+          <button id="pause-camera" class="btn btn-secondary">🎥 Kameraansicht</button>
+          <button id="pause-debug" class="btn btn-secondary">🐞 Debug (F3)</button>
+          <button id="pause-leave" class="btn btn-danger">🚪 Raum verlassen</button>
+        </div>
+        <div class="pause-host host-only">
+          <h3>Host-Werkzeuge</h3>
+          <div class="pause-row">
+            <button id="pause-return-lobby" class="btn btn-secondary">↩️ Zurück zur Lobby</button>
+            <select id="pause-event-type" title="Ereignis auswählen">
+              <option value="">🎲 Zufälliges Ereignis</option>
+            </select>
+            <button id="pause-event" class="btn btn-warning">⚡ Ereignis auslösen</button>
+          </div>
+        </div>
+      </div>
+      <div class="pause-gfx">
+        <h3>🖥️ Grafik schnell anpassen</h3>
+        <div class="pause-gfx-grid">
+          <label class="field"><span>Profil</span>
+            <select id="pause-gfx-preset">
+              <option value="auto">Automatisch</option><option value="ultra_performance">Ultra Performance</option><option value="low">Niedrig</option>
+              <option value="medium">Mittel</option><option value="high">Hoch</option><option value="ultra">Ultra</option>
+            </select>
+          </label>
+          <label class="field"><span>Renderauflösung</span>
+            <select id="pause-gfx-res">
+              <option value="auto">Automatisch (dynamisch)</option><option value="0.5">50 %</option><option value="0.6">60 %</option><option value="0.7">70 %</option>
+              <option value="0.75">75 %</option><option value="0.85">85 %</option><option value="0.9">90 %</option><option value="1">100 %</option>
+            </select>
+          </label>
+          <label class="field"><span>FPS-Limit</span>
+            <select id="pause-gfx-fps"><option value="30">30</option><option value="60">60</option><option value="90">90</option><option value="120">120</option><option value="144">144</option><option value="0">Unbegrenzt</option></select>
+          </label>
+        </div>
+        <label class="toggle compact"><input id="pause-gfx-auto" type="checkbox" /><span class="toggle-ui"></span><span><strong>Automatische Optimierung</strong><small>Senkt die Qualität bei niedrigen FPS automatisch</small></span></label>
+        <div class="pause-gfx-row">
+          <button id="pause-photo" class="btn btn-secondary btn-sm">📸 Foto-Modus</button>
+          <span id="pause-gfx-info" class="muted small"></span>
+        </div>
+      </div>
+      <div id="pause-controls" class="pause-controls hidden"></div>
+      <p class="muted small">Hinweis: Die Runde läuft weiter, während du pausiert bist. Auf Touch-Geräten bleiben die Steuerknöpfe ausgeblendet.</p>
+    </div>
+  </div>
+
+  <!-- Auftragsergebnis -->
+  <div id="order-result" class="result-overlay hidden" role="dialog" aria-live="polite">
+    <div class="result-card panel">
+      <div class="result-icon" id="result-icon">✅</div>
+      <h2 id="result-title">Auftrag erfüllt!</h2>
+      <p class="result-sub" id="result-sub"></p>
+      <div class="result-progress" id="result-progress"></div>
+      <div class="result-rewards" id="result-rewards"></div>
+      <p class="result-next" id="result-next"></p>
+      <button id="result-close" class="btn btn-primary">Weiter</button>
+    </div>
+  </div>
+
+  <!-- Rundenende -->
+  <div id="round-end" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-label="Rundenende">
+    <div class="panel round-end-card">
+      <span class="eyebrow">Runde beendet</span>
+      <h2 id="round-end-title">Runde beendet!</h2>
+      <div id="round-end-body" class="round-end-body"></div>
+      <p class="muted small" id="round-end-hint">Die Lobby öffnet sich in wenigen Sekunden automatisch.</p>
+      <button id="round-end-close" class="btn btn-primary">Weiter</button>
+    </div>
+  </div>
+
+  <!-- Ereignis-Banner -->
+  <div id="event-banner" class="event-banner hidden" role="status">
+    <div class="event-icon" id="event-icon">⚡</div>
+    <div class="event-text"><strong id="event-title">Ereignis!</strong><span id="event-desc"></span></div>
+    <div class="event-timer"><div id="event-timer-fill"></div></div>
+  </div>
+
+  <!-- Neuer-Auftrag-Banner -->
+  <div id="order-banner" class="order-banner hidden" role="status">
+    <span class="order-banner-icon" id="order-banner-icon">📦</span>
+    <div><small>Neuer Auftrag</small><strong id="order-banner-title">Auftrag</strong><span id="order-banner-desc"></span></div>
+  </div>
+
+  <!-- Verbindungs-Banner -->
+  <div id="conn-banner" class="conn-banner hidden" role="alert">⚠️ Verbindung zum Server verloren – versuche erneut zu verbinden …</div>
+
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
